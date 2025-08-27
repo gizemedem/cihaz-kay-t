@@ -1,0 +1,26 @@
+﻿@{
+    ViewData["Title"] = "Erişim Engellendi";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                <h2 class="card-title mt-3 text-warning">Erişim Engellendi</h2>
+                <p class="card-text">
+                    Bu sayfaya erişim yetkiniz bulunmamaktadır.
+                    Lütfen sistem yöneticinizle iletişime geçiniz.
+                </p>
+                <div class="mt-4">
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-primary me-2">
+                        <i class="fas fa-home"></i> Ana Sayfa
+                    </a>
+                    <a href="@Url.Action("Login", "Account")" class="btn btn-outline-primary">
+                        <i class="fas fa-sign-in-alt"></i> Giriş Yap
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,113 @@
+﻿@model CihazKayit.Web.Models.ViewModels.CihazKayitViewModel
+
+<style>
+        .navbar,
+        .navbar-nav,
+        nav,
+        header,
+        .top-nav,
+        .main-nav,
+        .navigation {
+                display: none !important;
+
+    }
+
+        body {
+                padding-top: 0 !important;
+                margin-top: 0 !important;
+
+    }
+
+        .container,
+        .container-fluid {
+                margin-top: 0 !important;
+                padding-top: 10px;
+
+    }
+
+        h2 {
+                margin-top: 10px;
+
+    }
+</style>
+
+<div class="container">
+    <h1>Cihaz Kayıt Ekranı</h1>
+    <form asp-controller="Cihaz" asp-action="KayitEkrani" method="post">
+        <input asp-for="FormModel.Id" type="hidden" />
+
+        <div class="form-group row mt-4">
+            <label asp-for="FormModel.HastaneId" class="col-sm-5 col-form-label">Hastane Adı:</label>
+            <div class="col-sm-7">
+                <select asp-for="FormModel.HastaneId" asp-items="Model.Hastaneler" class="form-control">
+                    <option value="">-- Hastane Seçiniz --</option>
+                </select>
+                <span asp-validation-for="FormModel.HastaneId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row mt-4">
+            <label asp-for="FormModel.CihazId" class="col-sm-5 col-form-label">Cihaz Tipi:</label>
+            <div class="col-sm-7">
+                <select asp-for="FormModel.CihazId" asp-items="Model.CihazAdlari" class="form-control">
+                    <option value="">-- Cihaz Seçiniz --</option>
+                </select>
+                <span asp-validation-for="FormModel.CihazId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row mt-2">
+            <label asp-for="FormModel.CihazMarkaModel" class="col-sm-5 col-form-label">Cihaz Marka/Model:</label>
+            <div class="col-sm-7">
+                <input asp-for="FormModel.CihazMarkaModel" class="form-control" />
+                <span asp-validation-for="FormModel.CihazMarkaModel" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row mt-2">
+            <label asp-for="FormModel.Konum" class="col-sm-5 col-form-label">Konum/Bulunduğu Yer:</label>
+            <div class="col-sm-7">
+                <input asp-for="FormModel.Konum" class="form-control" />
+                <span asp-validation-for="FormModel.Konum" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row mt-2">
+            <label asp-for="FormModel.CihazAdetBilgisi" class="col-sm-5 col-form-label">Cihaz Adedi:</label>
+            <div class="col-sm-7">
+                <input asp-for="FormModel.CihazAdetBilgisi" class="form-control" type="number" min="1" /> 
+                <span asp-validation-for="FormModel.CihazAdetBilgisi" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row mt-2">
+            <label asp-for="FormModel.AyniLokasyonCihazAdedi" class="col-sm-5 col-form-label">Aynı Lokasyon Cihaz Adedi:</label>
+            <div class="col-sm-7">
+                <input asp-for="FormModel.AyniLokasyonCihazAdedi" class="form-control" type="number" min="0" />
+                <span asp-validation-for="FormModel.AyniLokasyonCihazAdedi" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row mt-2">
+            <label asp-for="FormModel.FarkliLokasyonCihazAdedi" class="col-sm-5 col-form-label">Farklı Lokasyon Cihaz Adedi:</label>
+            <div class="col-sm-7">
+                <input asp-for="FormModel.FarkliLokasyonCihazAdedi" class="form-control" type="number" min="0" />
+                <span asp-validation-for="FormModel.FarkliLokasyonCihazAdedi" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row mt-2">
+            <label asp-for="FormModel.AyniLokasyonFarklıZamanCihazAdedi" class="col-sm-5 col-form-label">Ayni Lokasyon Farklı Zaman Cihaz Adedi:</label>
+            <div class="col-sm-7">
+                <input asp-for="FormModel.AyniLokasyonFarklıZamanCihazAdedi" class="form-control" type="number" min="0" />
+                <span asp-validation-for="FormModel.AyniLokasyonFarklıZamanCihazAdedi" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group row">
+            <div class="col-sm-7 offset-sm-5">
+                <button type="submit" class="btn btn-primary">KAYDET</button>
+            </div>
+        </div>
+    </form>
+</div>

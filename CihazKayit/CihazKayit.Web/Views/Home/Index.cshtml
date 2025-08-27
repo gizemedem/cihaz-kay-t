@@ -1,0 +1,258 @@
+﻿@{
+    ViewData["Title"] = "Cihaz Yönetimi";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <h2 class="text-center">Cihaz Listesi</h2>
+        <div id="dataGrid"></div>
+    </div>
+</div>
+
+<div id="editPopup"></div>
+
+@section Scripts {
+    <script>
+        $(function() {
+            $("#dataGrid").dxDataGrid({
+                dataSource: new DevExpress.data.DataSource({
+                    load: function() {
+                        return $.get("/Cihaz/GetCihazlar");
+                    }
+                }),
+
+                keyExpr: "Id",
+
+                columns: [
+                    {
+                        dataField: "Id",
+                        visible: false
+                    },
+                    {
+                        dataField: "HastaneAdi",
+                        caption: "Hastane Adı",
+                        width: 200
+                    },
+                    {
+                        dataField: "CihazAdi",
+                        caption: "Cihaz Tipi",
+                    },
+                    {
+                        dataField: "CihazMarkaModel",
+                        caption: "Cihaz Marka Model",
+                    },
+                    {
+                        dataField: "Konum",
+                        caption: "Konum/Bulunduğu Yer",
+                        width: 180
+                    },
+                    {
+                        dataField: "Puan",
+                        caption: "Puan",
+                        width: 50
+                    },
+                    {
+                        dataField: "CihazAdetBilgisi",
+                        caption: "Cihaz Adedi",
+                    },
+                    {
+                        dataField: "AyniLokasyonPuan",
+                        caption: "Aynı Marka ve Aynı Model Her İlave Cihaz (Aynı Lokasyon)",
+                    },
+                    {
+                        dataField: "AyniLokasyonCihazAdedi",
+                        caption: "Aynı Lokasyon Cihaz Adet",
+                    },
+                    {
+                        dataField: "FarkliLokasyonPuan",
+                        caption: "Aynı Marka ve Aynı Model Her İlave Cihaz (Farklı Lokasyon)",
+                    },
+                    {
+                        dataField: "FarkliLokasyonCihazAdedi",
+                        caption: "Farklı Lokasyon Cihaz Adet",
+                    },
+
+                    {
+                        dataField: "AyniLokasyonFarklıZamanPuan",
+                        caption: "Aynı Marka ve Aynı Model Her İlave Cihaz (Aynı Lokasyon - Farklı Zaman)",
+                    },
+
+                    {
+                        dataField: "AyniLokasyonFarklıZamanCihazAdedi",
+                        caption: "Ayni Lokasyon Farklı Zaman Cihaz Adedi",
+                    },
+                    {
+                        name: "toplamPuan", 
+                        caption: "Toplam Puan",
+                        width: 60,
+                        calculateCellValue: function(data) {
+                            var puan = data.Puan || 0;
+                            var cihazAdet = data.CihazAdetBilgisi || 0;
+                            var ayniLokasyonPuan = data.AyniLokasyonPuan || 0;
+                            var ayniLokasyonAdet = data.AyniLokasyonCihazAdedi || 0;
+                            var farkliLokasyonPuan = data.FarkliLokasyonPuan || 0;
+                            var farkliLokasyonAdet = data.FarkliLokasyonCihazAdedi || 0;
+                            var ayniLokasyonFarklıZamanPuan = data.AyniLokasyonFarklıZamanPuan || 0;
+                            var ayniLokasyonFarklıZamanCihazAdedi = data.AyniLokasyonFarklıZamanCihazAdedi || 0;
+
+                            return (puan * cihazAdet) + (ayniLokasyonPuan * ayniLokasyonAdet) + (farkliLokasyonPuan * farkliLokasyonAdet) + (ayniLokasyonFarklıZamanPuan * ayniLokasyonFarklıZamanCihazAdedi);
+                        },
+                        dataType: "number"
+                    },
+                    {
+                        name: "toplamCihaz",
+                        caption: "Toplam Cihaz",
+                        width: 60,
+                        calculateCellValue: function(data) {
+                            var cihazAdet = data.CihazAdetBilgisi || 0;
+                            var ayniLokasyonAdet = data.AyniLokasyonCihazAdedi || 0;
+                            var farkliLokasyonAdet = data.FarkliLokasyonCihazAdedi || 0;
+                            var ayniLokasyonFarklıZamanCihazAdedi = data.AyniLokasyonFarklıZamanCihazAdedi || 0;
+
+                            return cihazAdet + ayniLokasyonAdet + farkliLokasyonAdet + ayniLokasyonFarklıZamanCihazAdedi;
+                        },
+                        dataType: "number"
+                    },
+                    {
+                        type: "buttons",
+                        caption: "İşlemler",
+                        buttons: [
+                            {
+                                hint: "Kaydı düzenle",
+                                icon: "edit",
+                                onClick: function(e) {
+                                    var cihazId = e.row.data.Id;
+                                    console.log("Tıklanan Cihaz ID:", cihazId);
+                                    debugger; 
+                                    openEditPopup(cihazId);
+                                }
+                            },
+                            {
+                                hint: "Kaydı sil",
+                                icon: "trash",
+                                onClick: function(e) {
+                                    var cihazId = e.row.data.Id;
+                                    if (confirm("Bu kaydı silmek istediğinizden emin misiniz?")) {
+                                        deleteCihaz(cihazId);
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                ],
+                onCellPrepared: function(e) {
+                    if (e.rowType === "data") {
+                        if (e.column.dataField === "Puan" ||
+                            e.column.dataField === "AyniLokasyonPuan" ||
+                            e.column.dataField === "FarkliLokasyonPuan" ||
+                            e.column.dataField === "AyniLokasyonFarklıZamanPuan"){
+                            e.cellElement.css("background-color", "#F2D7D5");
+                        }
+                    }
+                },
+
+                summary: {
+                    totalItems: [
+                        {
+                            column: "HastaneAdi",
+                            summaryType: "count",
+                            displayFormat: "Toplam: {0} kayıt"
+                        },
+                        {
+                            column: "toplamPuan",
+                            summaryType: "sum",
+                            displayFormat: "{0}",
+                            valueFormat: "decimal"
+                        },
+                        {
+                            column: "toplamCihaz",
+                            summaryType: "sum",
+                            displayFormat: "{0}",
+                            valueFormat: "decimal"
+                        }
+                    ]
+                },
+
+                showBorders: true,
+                rowAlternationEnabled: true,
+                showRowLines: true,
+                searchPanel: {
+                    visible: true
+                },
+                paging: {
+                    pageSize: 10
+                },
+                pager: {
+                    showPageSizeSelector: true,
+                    allowedPageSizes: [5, 10, 20]
+                },
+                toolbar: {
+                    items: [
+                        {
+                            location: "before",
+                            widget: "dxButton",
+                            options: {
+                                text: "Yeni Cihaz Ekle",
+                                icon: "add",
+                                onClick: function() {
+                                    openEditPopup(0);
+                                }
+                            }
+                        },
+                        "searchPanel",
+                        "columnChooser",
+                        "exportButton"
+                    ]
+                }
+            });
+        });
+
+        function openEditPopup(cihazId) {
+            var url = "/Cihaz/KayitEkrani";
+            var popupTitle = "Yeni Cihaz Ekle";
+
+            if (cihazId > 0) {
+                url += "?id=" + cihazId;
+                popupTitle = "Cihaz Kaydını Düzenle";
+            }
+
+            $("#editPopup").dxPopup({
+                width: 700,
+                height: 670,
+                showTitle: true,
+                title: popupTitle,
+                visible: true,
+                dragEnabled: true,
+                closeOnOutsideClick: false,
+                contentTemplate: function(contentElement) {
+                    var iframe = $("<iframe />", {
+                        src: url,
+                        width: "100%",
+                        height: "100%",
+                        frameborder: 0,
+                        id: "popupIframe"
+                    });
+                    contentElement.append(iframe);
+                },
+                onHidden: function(e) {
+                    location.reload();
+                }
+            });
+        }
+
+        function deleteCihaz(cihazId) {
+            $.ajax({
+                url: "/Cihaz/DeleteCihaz/" + cihazId,
+                type: "DELETE",
+                success: function() {
+                    $("#dataGrid").dxDataGrid("instance").refresh();
+                    DevExpress.ui.notify("Cihaz başarıyla silindi.", "success", 2000);
+                },
+                error: function(xhr, status, error) {
+                    var errorMessage = xhr.responseText || "Cihaz silinirken bir hata oluştu.";
+                    DevExpress.ui.notify(errorMessage, "error", 5000);
+                }
+            });
+        }
+    </script>
+}
